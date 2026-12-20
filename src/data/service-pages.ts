@@ -33,9 +33,10 @@ const steps = [
 
 export const digitalMarketing: ServicePage = {
   path: '/digital-marketing',
-  metaTitle: 'Digital Marketing for Bands and Artists',
+  // Owns "facebook ads for musicians" / "youtube ads for musicians" (Keyword Owner Map).
+  metaTitle: 'Facebook and YouTube Ads for Musicians',
   metaDescription:
-    'Ad campaigns and marketing strategy for heavy and alternative artists: Meta Ads, YouTube ads through Google, organic content strategy, social audits and coaching.',
+    'Meta and YouTube ad campaigns for heavy and alternative artists, run from our agency account with weekly reports on followers, listeners, sign-ups and tickets.',
   eyebrow: 'Digital Marketing',
   heading: 'Digital marketing for bands',
   intro:
