@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { Metadata } from 'next'
 
 import { site } from '@/data/site'
+import { ORG_ID, pageId, WEBSITE_ID } from '@/lib/schema'
 
 export const SITE_URL = site.url
 export const SITE_NAME = site.name
@@ -15,14 +16,7 @@ export const DEFAULT_OG_IMAGE = '/img/og-default.jpg'
 const OG_SUFFIX = 'overthrone'
 
 // TODO: set a named author per post once Overthrone decides who the blog is written as.
-const AUTHOR = { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }
-
-const PUBLISHER = {
-  '@type': 'Organization',
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.png` },
-}
+const AUTHOR = { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL }
 
 export type Faq = {
   question: string
@@ -34,6 +28,8 @@ export type PostMeta = {
   title: string
   description: string
   date: string
+  /** Set when a post is materially updated; drives dateModified and sitemap lastmod. */
+  updated?: string
   category: string
   keywords: string[]
 }
@@ -71,19 +67,23 @@ export function createMetadata(slug: string, { title, description, date, keyword
   }
 }
 
-export function createArticleJsonLd(slug: string, { title, description, date, category, keywords = [] }: PostMeta) {
+export function createArticleJsonLd(
+  slug: string,
+  { title, description, date, updated, category, keywords = [] }: PostMeta,
+) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: title,
     description,
     datePublished: date,
-    dateModified: date,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl(slug) },
+    dateModified: updated ?? date,
+    '@id': `${postUrl(slug)}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageId(postPath(slug)), isPartOf: { '@id': WEBSITE_ID } },
     url: postUrl(slug),
     image: [`${SITE_URL}${ogImageUrl(slug)}`],
     author: AUTHOR,
-    publisher: PUBLISHER,
+    publisher: { '@id': ORG_ID },
     keywords: keywords.join(', '),
     inLanguage: LANGUAGE,
     articleSection: category,
