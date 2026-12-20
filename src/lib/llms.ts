@@ -5,14 +5,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { clients } from '@/data/clients'
-import { digitalMarketing, metaAds, socialMedia, type ServicePage } from '@/data/service-pages'
+import { digitalMarketing, metaAds, socialMedia, whatToExpect, type ServicePage } from '@/data/service-pages'
+import { pillars } from '@/data/services'
 import { site } from '@/data/site'
 import { team } from '@/data/team'
 import type { Faq, PostMeta } from '@/lib/post-metadata'
 
 // The entity sentence (High-impact facts for AI search, row 1). DRAFT until Quinn approves it.
 export const entitySentence =
-  'Overthrone is a digital marketing agency by musicians, for musicians, based in Edmonton, Alberta, that runs Meta and YouTube ad campaigns and social media for heavy and alternative artists across Canada and the United States.'
+  'Overthrone is a digital marketing agency by musicians, for musicians, based in Edmonton, Alberta, that runs Meta and YouTube ad campaigns and social media for heavy and alternative artists, most of them in the United States.'
 
 export const servicePages: ServicePage[] = [digitalMarketing, metaAds, socialMedia]
 
@@ -75,6 +76,19 @@ function homeMarkdown() {
   ].join('\n')
 }
 
+function servicesMarkdown() {
+  const out = ['# Music marketing services', '', `Page: ${url('/services')}`, '']
+  for (const p of pillars) {
+    out.push(`## ${p.name}`, '', p.summary, '', ...p.services.map((x) => `- ${x}`), '', `More: ${md(p.href)}`, '')
+  }
+  out.push('## What to expect', '', ...whatToExpect.points.map((x) => `- ${x}`), '')
+  return out.join('\n')
+}
+
+function rosterMarkdown() {
+  return ['# The Roster', '', `Page: ${url('/roster')}`, '', ...clients.map((c) => `- ${c.name}`), ''].join('\n')
+}
+
 function aboutMarkdown() {
   const out = [`# About ${site.name}`, '', site.positioning, '', '## Team', '']
   for (const p of team) out.push(`### ${p.name}, ${p.title}`, '', p.bio ?? '', '')
@@ -85,6 +99,8 @@ function aboutMarkdown() {
 export async function pageMarkdown(p: string): Promise<string | null> {
   if (p === '/') return homeMarkdown()
   if (p === '/about') return aboutMarkdown()
+  if (p === '/services') return servicesMarkdown()
+  if (p === '/roster') return rosterMarkdown()
   const service = servicePages.find((s) => s.path === p)
   if (service) return serviceMarkdown(service)
   const post = (await blogPosts()).find((b) => `/blog/${b.slug}` === p)
@@ -106,7 +122,14 @@ export async function pageMarkdown(p: string): Promise<string | null> {
 }
 
 export async function markdownPaths() {
-  return ['/', '/about', ...servicePages.map((s) => s.path), ...(await blogPosts()).map((b) => `/blog/${b.slug}`)]
+  return [
+    '/',
+    '/about',
+    '/services',
+    '/roster',
+    ...servicePages.map((s) => s.path),
+    ...(await blogPosts()).map((b) => `/blog/${b.slug}`),
+  ]
 }
 
 export async function llmsTxt() {
@@ -120,12 +143,14 @@ export async function llmsTxt() {
     '',
     '## Services',
     '',
+    `- [Music marketing services](${md('/services')}): both pillars on one page`,
     ...servicePages.map((s) => `- [${s.metaTitle}](${md(s.path)}): ${s.metaDescription}`),
     '',
     '## About',
     '',
     `- [About and team](${md('/about')}): ${team.map((t) => `${t.name} (${t.title})`).join(', ')}`,
-    `- [Home and roster](${md('/')})`,
+    `- [Home](${md('/')})`,
+    `- [The Roster](${md('/roster')}): ${clients.length} artists, past and present`,
     `- [Contact](${url('/contact')}): inquiry form; email ${site.email}`,
     '',
     '## Blog',

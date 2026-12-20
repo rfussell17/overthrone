@@ -22,6 +22,8 @@ const pages: { path: string; priority: number; files: string[] }[] = [
     files: ['src/app/digital-marketing/meta-ads/page.tsx', 'src/data/service-pages.ts'],
   },
   { path: '/social-media', priority: 0.9, files: ['src/app/social-media/page.tsx', 'src/data/service-pages.ts'] },
+  { path: '/services', priority: 0.9, files: ['src/app/services/page.tsx', 'src/data/services.ts'] },
+  { path: '/roster', priority: 0.6, files: ['src/app/roster/page.tsx', 'src/data/clients.ts'] },
   { path: '/about', priority: 0.7, files: ['src/app/about/page.tsx', 'src/data/team.ts'] },
   { path: '/blog', priority: 0.6, files: ['src/app/blog/page.tsx'] },
   { path: '/contact', priority: 0.8, files: ['src/app/contact/page.tsx', 'src/data/contact-form.ts'] },

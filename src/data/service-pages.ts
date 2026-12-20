@@ -1,7 +1,9 @@
 /*
  * Content for the service pages. ALL COPY HERE IS DRAFT, written for the site and awaiting Overthrone's approval.
- * Facts used: the service lists and "plus ad spend" pricing model from the Agency Overview, and Quinn's answers of
- * 15 Nov 2026. Search targets are in overthrone-sitemap-keywords.csv.
+ * Facts used: the service lists from the Agency Overview, Quinn's answers of 15 Nov 2026 and Quinn's v1 review
+ * (Dec 2026, newest). Search targets are in the Keyword Owner Map sheet.
+ * CLIENT: how ad spend is billed. The Agency Overview says "plus ad spend"; Quinn's v1 review says ad spend is
+ * included in the management fee. Neither line is published until Quinn confirms (Open Questions, Conflicts log).
  */
 export type ServicePage = {
   path: string
@@ -18,7 +20,7 @@ export type ServicePage = {
   related?: { label: string; href: string }[]
 }
 
-const steps = [
+const adSteps = [
   {
     title: 'Tell us about the band',
     body: 'Fill in the inquiry form: who you are, what you need and your monthly budget.',
@@ -31,6 +33,16 @@ const steps = [
   { title: 'See the numbers', body: 'You get a plain report of what was spent and what it produced.' },
 ]
 
+// Quinn's own wording from his v1 review (Dec 2026), lightly trimmed. Shared by the hub and both pillars.
+export const whatToExpect = {
+  title: 'What to expect',
+  points: [
+    "We do not promise or guarantee streams. We aren't a sketchy playlist service or an agency that makes empty promises.",
+    "What we promise is to deploy strategies we've seen consistently help artists scale, from emerging artists all the way to major-label ones.",
+    'Individual campaigns and monthly retainers are both available, as are audits and consulting.',
+  ],
+}
+
 export const digitalMarketing: ServicePage = {
   path: '/digital-marketing',
   // Owns "facebook ads for musicians" / "youtube ads for musicians" (Keyword Owner Map).
@@ -40,7 +52,7 @@ export const digitalMarketing: ServicePage = {
   eyebrow: 'Digital Marketing',
   heading: 'Digital marketing for bands',
   intro:
-    'Ad campaigns and strategy for heavy and alternative artists, built around numbers you can check: followers, listeners, sign-ups and tickets.',
+    'Ad campaigns for heavy and alternative artists, run from our agency account and built around numbers you can check: followers, listeners, sign-ups and tickets.',
   includedTitle: 'What we do',
   included: [
     {
@@ -50,24 +62,12 @@ export const digitalMarketing: ServicePage = {
     },
     { title: 'Google Ads for YouTube', body: 'Campaigns that grow views and subscribers on your YouTube channel.' },
     {
-      title: 'Organic content strategy',
-      body: 'A plan for what to post and when, so paid and unpaid work pull the same way.',
-    },
-    { title: 'Social audits', body: 'A review of your profiles and content, with a short list of what to fix first.' },
-    {
-      title: 'Calls and coaching',
-      body: 'One-on-one calls for artists who want to run their own marketing with guidance.',
+      title: 'Audits and consulting',
+      body: 'A review of your profiles, ads and content with a short list of what to fix first, or one-on-one calls if you run your own marketing.',
     },
   ],
-  steps,
-  straightTalk: {
-    title: 'What to expect',
-    points: [
-      'We do not promise a stream count. Nobody honest can. We promise a clear goal and a full account of the results.',
-      'Ad spend is separate from our fee, so you always know how much went into the ads themselves.',
-      'Individual campaigns and monthly retainers are both available.',
-    ],
-  },
+  steps: adSteps,
+  straightTalk: whatToExpect,
   faqs: [
     {
       q: 'What kind of artists do you work with?',
@@ -79,16 +79,21 @@ export const digitalMarketing: ServicePage = {
     },
     {
       q: 'Do you work with bands outside Canada?',
-      a: 'Yes. We are based in Edmonton, Alberta, and most of our clients are in Canada and the United States.',
+      a: 'Yes. We are based in Edmonton, Alberta, but most of our clients are in the United States, and we work with bands in Europe too.',
     },
     {
       q: 'Can you guarantee results?',
       a: 'No. We can show you what similar campaigns have done and report every number from yours, but we will not guarantee streams or followers.',
     },
+    {
+      q: 'How will I know what my ads did?',
+      a: 'You get a report every week of the campaign showing the budget spent and the results it produced.',
+    },
   ],
   related: [
     { label: 'Meta Ads for bands', href: '/digital-marketing/meta-ads' },
     { label: 'Social media for bands', href: '/social-media' },
+    { label: 'All services', href: '/services' },
     { label: 'Case studies', href: '/case-studies' },
   ],
 }
@@ -113,13 +118,13 @@ export const metaAds: ServicePage = {
     { title: 'Ticket sales', body: 'Put your shows in front of people near each venue.' },
     { title: 'Retargeting', body: 'Follow up with people who have already watched, clicked or listened.' },
   ],
-  steps,
+  steps: adSteps,
   straightTalk: {
     title: 'What to expect',
     points: [
       'No guaranteed streams or followers. Results depend on the music, the creative and the budget.',
+      'We run the ads from our agency account and send a report every week of budget spent and results.',
       'You can check the results yourself in Spotify for Artists and your Instagram insights.',
-      'Ad spend is billed on top of our fee and is always shown separately.',
     ],
   },
   faqs: [
@@ -133,7 +138,7 @@ export const metaAds: ServicePage = {
     },
     {
       q: 'How much should I budget?',
-      a: 'It depends on the goal. Tell us your monthly budget, including ad spend, in the inquiry form and we will tell you what it can realistically do.',
+      a: 'It depends on the goal. Tell us your monthly budget in the inquiry form and we will tell you what it can realistically do.',
     },
     {
       q: 'Can you guarantee streams?',
@@ -150,32 +155,58 @@ export const metaAds: ServicePage = {
   ],
 }
 
+const socialSteps = [
+  {
+    title: 'Tell us about the band',
+    body: 'Fill in the inquiry form: who you are, where you post now and your monthly budget.',
+  },
+  {
+    title: 'Plan the content',
+    body: 'We agree what to make, how often, and whether we film on site.',
+  },
+  {
+    title: 'Test with Trial Reels',
+    body: 'We test reels with people who do not follow you yet, up to 100 a month, so only what works reaches your feed.',
+  },
+  { title: 'Keep what works', body: 'The winners go to your main profile and shape what we make next.' },
+]
+
 export const socialMedia: ServicePage = {
   path: '/social-media',
   metaTitle: 'Social Media for Bands and Artists',
   metaDescription:
-    'Social media for heavy and alternative artists: Trial Reels campaigns, community management and content creation, including on-site shoots.',
+    'Organic social media for heavy and alternative artists: content strategy, up to 100 Trial Reels a month, content creation with on-site filming, and community management.',
   eyebrow: 'Social Media',
   heading: 'Social media for bands',
   intro:
-    'Content and community for heavy and alternative artists. Ads bring new listeners in; what you post is what gives them a reason to stay.',
+    'Organic content for heavy and alternative artists. It finds new fans on its own, and gives the people your ads bring in a reason to stay.',
   includedTitle: 'What we do',
-  // TODO: confirm with Quinn exactly what sits under Social Media.
+  // From Quinn's v1 review (Dec 2026): organic content, content creation and on-site filming, Trial Reels.
   included: [
     {
-      title: 'Trial Reels campaigns',
-      body: 'Testing reels with people who do not follow you yet, to find what earns new fans.',
+      title: 'Organic content strategy',
+      body: 'A plan for what to post and when, so your content and your ads pull the same way.',
+    },
+    {
+      title: 'Trial Reels',
+      body: 'We test reels aggressively, up to 100 a month, with people who do not follow you yet. That shows what works without cluttering your feed or hurting your brand.',
+    },
+    {
+      title: 'Content creation and on-site filming',
+      body: 'Planning and making content, including filming on site.',
     },
     { title: 'Community management', body: 'Looking after the comments and messages so fans hear back.' },
-    {
-      title: 'Content creation',
-      body: 'Planning and making content, including shoots on site in Canada, the US or Europe.',
-    },
   ],
+  steps: socialSteps,
+  straightTalk: whatToExpect,
   faqs: [
     {
       q: 'What are Trial Reels?',
       a: 'An Instagram feature that shows a reel to people who do not follow you before your followers see it. It is a low-risk way to test ideas with a new audience.',
+    },
+    {
+      q: 'How many reels do you test?',
+      a: 'Up to 100 a month. Testing at that volume shows quickly what earns new fans, and only the reels that work go to your main feed.',
     },
     {
       q: 'Can this run alongside an ad campaign?',
@@ -188,6 +219,7 @@ export const socialMedia: ServicePage = {
   ],
   related: [
     { label: 'Digital marketing for bands', href: '/digital-marketing' },
+    { label: 'All services', href: '/services' },
     { label: 'Case studies', href: '/case-studies' },
   ],
 }
