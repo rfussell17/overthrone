@@ -4,7 +4,8 @@ import path from 'node:path'
 import type { Metadata } from 'next'
 
 import { site } from '@/data/site'
-import { ORG_ID, pageId, WEBSITE_ID } from '@/lib/schema'
+import { team } from '@/data/team'
+import { ORG_ID, pageId, personId, WEBSITE_ID } from '@/lib/schema'
 
 export const SITE_URL = site.url
 export const SITE_NAME = site.name
@@ -15,8 +16,26 @@ export const DEFAULT_OG_IMAGE = '/img/og-default.jpg'
 
 const OG_SUFFIX = 'overthrone'
 
-// TODO: set a named author per post once Overthrone decides who the blog is written as.
-const AUTHOR = { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL }
+// Posts without a named author are credited to Overthrone. A named author must be on the team in src/data/team.ts.
+const ORG_AUTHOR = { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL }
+
+export function postAuthor(name?: string) {
+  const person = name ? team.find((p) => p.name === name) : undefined
+  return person ?? null
+}
+
+function authorNode(name?: string) {
+  const person = postAuthor(name)
+  if (!person) return ORG_AUTHOR
+  return {
+    '@type': 'Person',
+    '@id': personId(person.name),
+    name: person.name,
+    jobTitle: person.title,
+    url: `${SITE_URL}/about`,
+    worksFor: { '@id': ORG_ID },
+  }
+}
 
 export type Faq = {
   question: string
@@ -32,6 +51,8 @@ export type PostMeta = {
   updated?: string
   category: string
   keywords: string[]
+  /** Name of a team member from src/data/team.ts. Leave out to credit Overthrone. */
+  author?: string
 }
 
 const postPath = (slug: string) => `/blog/${slug}`
@@ -43,14 +64,18 @@ export function ogImageUrl(slug: string) {
   return exists ? rel : DEFAULT_OG_IMAGE
 }
 
-export function createMetadata(slug: string, { title, description, date, keywords = [] }: PostMeta): Metadata {
+export function createMetadata(
+  slug: string,
+  { title, description, date, updated, keywords = [], author }: PostMeta,
+): Metadata {
   const image = ogImageUrl(slug)
+  const authorName = postAuthor(author)?.name ?? SITE_NAME
   return {
     title,
     description,
     keywords,
     alternates: { canonical: postPath(slug) },
-    authors: [{ name: AUTHOR.name }],
+    authors: [{ name: authorName }],
     openGraph: {
       type: 'article',
       url: postPath(slug),
@@ -59,7 +84,8 @@ export function createMetadata(slug: string, { title, description, date, keyword
       siteName: SITE_NAME,
       locale: LOCALE,
       publishedTime: date,
-      authors: [AUTHOR.name],
+      ...(updated ? { modifiedTime: updated } : {}),
+      authors: [authorName],
       images: [{ url: image, width: 1200, height: 630, alt: title }],
       tags: keywords,
     },
@@ -69,7 +95,7 @@ export function createMetadata(slug: string, { title, description, date, keyword
 
 export function createArticleJsonLd(
   slug: string,
-  { title, description, date, updated, category, keywords = [] }: PostMeta,
+  { title, description, date, updated, category, keywords = [], author }: PostMeta,
 ) {
   return {
     '@context': 'https://schema.org',
@@ -82,7 +108,7 @@ export function createArticleJsonLd(
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageId(postPath(slug)), isPartOf: { '@id': WEBSITE_ID } },
     url: postUrl(slug),
     image: [`${SITE_URL}${ogImageUrl(slug)}`],
-    author: AUTHOR,
+    author: authorNode(author),
     publisher: { '@id': ORG_ID },
     keywords: keywords.join(', '),
     inLanguage: LANGUAGE,
