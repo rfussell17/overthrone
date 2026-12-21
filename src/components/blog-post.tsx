@@ -8,6 +8,7 @@ import {
   createArticleJsonLd,
   createBreadcrumbJsonLd,
   createFaqJsonLd,
+  postAuthor,
   type Faq,
   type PostMeta,
 } from '@/lib/post-metadata'
@@ -49,6 +50,7 @@ export function BlogPost({
   const breadcrumbJsonLd = createBreadcrumbJsonLd(slug, post.title)
   const faqJsonLd = createFaqJsonLd(faqs)
   const theme = categoryTheme[post.category as Category]
+  const author = postAuthor(post.author)
 
   return (
     <article className="relative py-16 sm:py-24">
@@ -78,9 +80,21 @@ export function BlogPost({
           <p className="mt-6 font-sans text-xl leading-relaxed text-pretty text-ink/80">{subtitle}</p>
           <div className="mt-8 flex items-center gap-4 border-t border-ink/10 pt-6">
             <div>
-              <div className="font-sans text-sm font-medium text-ink">Overthrone</div>
-              <div className="mt-0.5 flex items-center gap-2 font-mono text-xs text-ink/60">
-                <time dateTime={post.date}>{formatDate(post.date)}</time>
+              <div className="font-sans text-sm font-medium text-ink">
+                {author ? `${author.name}, ${author.title}` : 'Overthrone'}
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-ink/60">
+                <span>
+                  Published <time dateTime={post.date}>{formatDate(post.date)}</time>
+                </span>
+                {post.updated && (
+                  <>
+                    <span className="opacity-50">•</span>
+                    <span>
+                      Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                    </span>
+                  </>
+                )}
                 <span className="opacity-50">•</span>
                 <span>{readTime}</span>
               </div>
@@ -109,6 +123,19 @@ export function BlogPost({
             </div>
           ))}
         </div>
+
+        {author && (
+          <aside aria-label="About the author" className="article-measure tldr-callout mt-20">
+            <div className="tldr-label">About the author</div>
+            <p className="tldr-summary">
+              <NextLink href="/about" className="hover:underline">
+                {author.name}
+              </NextLink>
+              , {author.title} at Overthrone
+            </p>
+            {author.bio && <p>{author.bio}</p>}
+          </aside>
+        )}
 
         <aside className="article-measure article-cta mt-20">
           <div className="cta-label">Work with us</div>

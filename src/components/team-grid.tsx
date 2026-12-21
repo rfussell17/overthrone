@@ -3,8 +3,9 @@ import { team } from '@/data/team'
 
 /** Team cards with capsule portraits. Portraits are placeholders until a `photo` is set in src/data/team.ts. */
 export function TeamGrid() {
+  // Five across on large screens, per Quinn's v1 review. Collapses to two, then one, on smaller screens.
   return (
-    <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
       {team.map((person) => (
         <article key={person.name} className="flex flex-col gap-5">
           <Photo
@@ -13,11 +14,11 @@ export function TeamGrid() {
             label="Portrait"
             ratio="portrait"
             shape="capsule"
-            sizes="160px"
-            className="w-32"
+            sizes="112px"
+            className="w-24"
           />
           <div>
-            <h3 className="text-2xl/8 font-extrabold text-torchlight">{person.name}</h3>
+            <h3 className="text-xl/7 font-extrabold text-torchlight">{person.name}</h3>
             <p className="text-ink">{person.title}</p>
           </div>
           {person.bio && <p className="text-sm/6 text-ink/90">{person.bio}</p>}

@@ -25,7 +25,7 @@ export function StackedHeadline({
   withIcon?: boolean
   accentColor?: 'white' | 'black'
   color?: 'torchlight' | 'black' | 'white'
-  size?: 'md' | 'lg'
+  size?: 'md' | 'lg' | 'wide'
   className?: string
 }) {
   return (
@@ -33,7 +33,10 @@ export function StackedHeadline({
       aria-label={lines.join(' ')}
       className={clsx(
         'font-display leading-[0.98]',
-        size === 'lg' ? 'text-[clamp(1.9rem,6.2vw,5rem)]' : 'text-[clamp(1.5rem,3.6vw,3rem)]',
+        size === 'lg' && 'text-[clamp(1.9rem,6.2vw,5rem)]',
+        size === 'md' && 'text-[clamp(1.5rem,3.6vw,3rem)]',
+        // For a headline with one long word, such as "Underground", so it still fits a phone screen
+        size === 'wide' && 'text-[clamp(1.1rem,5.4vw,5rem)] xl:text-[5rem]',
         color === 'torchlight' && 'text-torchlight',
         color === 'black' && 'text-black',
         color === 'white' && 'text-white',

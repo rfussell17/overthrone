@@ -1,5 +1,4 @@
 import { PillLabel } from '@/components/brand/graphics'
-import { Flourish } from '@/components/brand/logo'
 import { CtaBand } from '@/components/cta-band'
 import { Container } from '@/components/elements/container'
 import { Heading } from '@/components/elements/heading'
@@ -23,7 +22,8 @@ export default function AboutPage() {
         <Container className="flex flex-col items-start gap-7">
           <PillLabel>Who we are</PillLabel>
           <Heading className="max-w-5xl">By musicians, for musicians</Heading>
-          {/* DRAFT copy, awaiting Overthrone's approval. Same text as the homepage. */}
+          {/* DRAFT copy, awaiting Overthrone's approval. Same text as the homepage. The white slogan banner was removed
+              per Quinn's v1 review. */}
           <Text size="lg" className="flex max-w-3xl flex-col gap-5">
             <p>
               Overthrone is a digital marketing agency built by musicians, for musicians. We work with heavy and
@@ -34,7 +34,8 @@ export default function AboutPage() {
               check: streams, listeners, followers, tickets.
             </p>
             <p>
-              We are based in {site.city}, {site.region}, and work with artists across Canada and the United States.
+              We are based in {site.city}, {site.region}. Most of our clients are in the United States, and we work with
+              bands in Europe too.
             </p>
           </Text>
         </Container>
@@ -44,13 +45,6 @@ export default function AboutPage() {
         <Container className="flex flex-col gap-12">
           <Subheading>The team</Subheading>
           <TeamGrid />
-        </Container>
-      </section>
-
-      <section className="sand-panel bg-sand py-16 text-black sm:py-20">
-        <Container className="flex flex-col items-center gap-6 text-center">
-          <Flourish className="h-8 w-auto sm:h-10" />
-          <p className="font-display text-xl/7 sm:text-3xl/10">{site.slogan}</p>
         </Container>
       </section>
 

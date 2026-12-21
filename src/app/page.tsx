@@ -5,11 +5,10 @@ import { CaseStudyGrid } from '@/components/case-study-grid'
 import { CtaBand } from '@/components/cta-band'
 import { ButtonLink, PlainButtonLink } from '@/components/elements/button'
 import { Container } from '@/components/elements/container'
-import { Photo } from '@/components/elements/placeholder'
 import { Subheading } from '@/components/elements/subheading'
 import { Text } from '@/components/elements/text'
+import { RosterGrid } from '@/components/roster-grid'
 import { TeamGrid } from '@/components/team-grid'
-import { clients } from '@/data/clients'
 import { pillars } from '@/data/services'
 import { site } from '@/data/site'
 import Image from 'next/image'
@@ -18,18 +17,21 @@ import Link from 'next/link'
 /*
  * SCAFFOLD HOMEPAGE
  * Structure follows Quinn's answers of 15 Nov 2026: marketing only, two service pillars, the list of 40 clients,
- * and every call to action leading to the inquiry form at /contact.
+ * and every call to action leading to the inquiry form at /contact. Updated from Quinn's v1 review (Dec 2026):
+ * new hero line, the orange "Tell your story" bar removed, "find your fans", and The Roster.
  * Copy marked DRAFT was written for the site and still needs Overthrone's approval.
  */
 
 function Hero() {
   return (
     <section id="hero" className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
-      {/* Static hero image. Swap the file at public/img/hero/overthrone-hero.jpg to change it. */}
+      {/* Static hero image. Swap the file at public/img/hero/overthrone-hero.jpg to change it.
+          CLIENT: Quinn wants a black-and-white mosh-pit photo here (v1 review). Replace once an approved image arrives. */}
       <Image src="/img/hero/overthrone-hero.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/45 to-black/10" />
       <Container className="flex flex-col gap-8 py-20">
-        <StackedHeadline as="h1" lines={['For', 'Those', 'Who', 'Refuse', 'To', 'Blend', 'In']} accent={3} withIcon />
+        {/* Hero line from Quinn's v1 review (Dec 2026). Quinn has a wordmark version that can replace this text. */}
+        <StackedHeadline as="h1" lines={['All', 'Hail', 'The', 'Underground']} accent={1} size="wide" withIcon />
         <Text size="lg" className="max-w-xl text-white">
           <p>{site.positioning}</p>
         </Text>
@@ -46,35 +48,20 @@ function Hero() {
   )
 }
 
-function ValueStrip() {
-  const steps = ['Tell your story', 'Find your audience', 'Expand your reach']
-  return (
-    <section aria-label="What we help you do" className="bg-torchlight py-8 text-black">
-      <Container className="flex flex-col gap-y-3 font-display text-sm whitespace-nowrap sm:text-base lg:flex-row lg:items-center lg:justify-between lg:gap-x-6 lg:text-sm xl:text-base">
-        {steps.map((step, i) => (
-          <span key={step} className="contents">
-            <span>{step}</span>
-            {i < steps.length - 1 && <Chevrons className="hidden shrink-0 lg:block" />}
-          </span>
-        ))}
-      </Container>
-    </section>
-  )
-}
-
 function WhatWeDo() {
   return (
     <section id="what-we-do" className="py-20 sm:py-28">
       <Container className="flex flex-col gap-14">
         <div className="flex max-w-3xl flex-col gap-6">
           <PillLabel>What we do</PillLabel>
-          <Subheading>Find your audience</Subheading>
-          {/* DRAFT copy, awaiting approval. The deck's paragraphs described design services that are no longer offered. */}
-          <Text size="lg">
+          <Subheading>Find your fans</Subheading>
+          {/* DRAFT copy built on Quinn's v1 review ("two levers pulled at the same time"), awaiting his approval. */}
+          <Text size="lg" className="flex flex-col gap-5">
             <p>
-              Two things, done properly: paid campaigns that put your music in front of new listeners, and social
-              content that gives them a reason to stay.
+              We pull two levers at the same time. Paid campaigns put your music in front of people who have never heard
+              it. Organic content finds fans on its own, and gives everyone who arrives a reason to stay.
             </p>
+            <p>Run together, each one makes the other work harder.</p>
           </Text>
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
@@ -144,45 +131,17 @@ function WhoWeAre() {
   )
 }
 
-function Clients() {
+function Roster() {
   return (
-    <section id="clients" className="sand-panel bg-sand py-20 text-black sm:py-28">
+    <section id="roster" className="sand-panel bg-sand py-20 text-black sm:py-28">
       <Container className="flex flex-col gap-12">
         <div className="flex max-w-3xl flex-col gap-6">
-          <PillLabel>Meet our clients</PillLabel>
-          <Subheading>All hail the underground</Subheading>
+          {/* Renamed from "Meet our clients" per Quinn's v1 review: some are alumni, and not all are underground. */}
+          <PillLabel>The Roster</PillLabel>
+          <Subheading>Artists we have worked with</Subheading>
         </div>
-        {/* The definitive list of 40. Each thumbnail is a placeholder until a `photo` is set in src/data/clients.ts. */}
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {clients.map((client) => {
-            const card = (
-              <>
-                <Photo
-                  src={client.photo}
-                  alt={`${client.name} press photo`}
-                  label="Client photo"
-                  ratio="square"
-                  tone="sand"
-                  sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 46vw"
-                />
-                <span className="mt-3 block text-[1rem]/6 font-extrabold underline-offset-4 group-hover:underline">
-                  {client.name}
-                </span>
-              </>
-            )
-            return (
-              <li key={client.name}>
-                {client.instagram ? (
-                  <a href={client.instagram} rel="noopener" className="group block">
-                    {card}
-                  </a>
-                ) : (
-                  card
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        <RosterGrid limit={15} />
+        <ArrowLink href="/roster">See the full roster</ArrowLink>
       </Container>
     </section>
   )
@@ -192,11 +151,10 @@ export default function Page() {
   return (
     <>
       <Hero />
-      <ValueStrip />
       <WhatWeDo />
       <Results />
       <WhoWeAre />
-      <Clients />
+      <Roster />
       <CtaBand />
     </>
   )
