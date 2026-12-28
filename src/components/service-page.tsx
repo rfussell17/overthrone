@@ -8,6 +8,7 @@ import { Subheading } from '@/components/elements/subheading'
 import { Text } from '@/components/elements/text'
 import type { ServicePage as ServicePageData } from '@/data/service-pages'
 import { site } from '@/data/site'
+import { breadcrumbNode, graph, ORG_ID, topics, webPageNode } from '@/lib/schema'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -16,31 +17,57 @@ export function serviceMetadata(page: ServicePageData): Metadata {
     title: page.metaTitle,
     description: page.metaDescription,
     alternates: { canonical: page.path },
-    openGraph: { title: `${page.metaTitle} | ${site.name}`, description: page.metaDescription, url: page.path },
+    openGraph: {
+      title: `${page.metaTitle} | ${site.name}`,
+      description: page.metaDescription,
+      url: page.path,
+      images: [{ url: '/img/og-default.jpg', width: 1200, height: 630, alt: page.metaTitle }],
+    },
   }
 }
 
 /** Shared layout for the service pages. Content comes from src/data/service-pages.ts. */
 export function ServicePage({ page }: { page: ServicePageData }) {
-  const jsonLd = [
+  const trail = page.path
+    .split('/')
+    .filter(Boolean)
+    .map((_, i, parts) => {
+      const path = '/' + parts.slice(0, i + 1).join('/')
+      return { name: path === page.path ? page.eyebrow : 'Digital Marketing', path }
+    })
+  const jsonLd = graph([
+    webPageNode(page.path, page.metaTitle, page.metaDescription, {
+      breadcrumb: { '@id': `${site.url}${page.path}#breadcrumb` },
+      mainEntity: { '@id': `${site.url}${page.path}#service` },
+    }),
+    breadcrumbNode(page.path, trail),
     {
-      '@context': 'https://schema.org',
       '@type': 'Service',
+      '@id': `${site.url}${page.path}#service`,
       name: page.metaTitle,
       description: page.metaDescription,
       url: `${site.url}${page.path}`,
-      provider: { '@type': 'ProfessionalService', name: site.name, url: site.url },
+      provider: { '@id': ORG_ID },
+      areaServed: [
+        { '@type': 'Country', name: 'Canada' },
+        { '@type': 'Country', name: 'United States' },
+      ],
+      audience: { '@type': 'Audience', audienceType: 'Heavy and alternative musicians and bands' },
+      about: page.path.startsWith('/social-media')
+        ? [topics.socialMedia, topics.contentMarketing]
+        : topics.onlineAdvertising,
     },
+    // FAQ markup only because the questions are visible on the page.
     {
-      '@context': 'https://schema.org',
       '@type': 'FAQPage',
+      '@id': `${site.url}${page.path}#faq`,
       mainEntity: page.faqs.map((faq) => ({
         '@type': 'Question',
         name: faq.q,
         acceptedAnswer: { '@type': 'Answer', text: faq.a },
       })),
     },
-  ]
+  ])
 
   return (
     <>

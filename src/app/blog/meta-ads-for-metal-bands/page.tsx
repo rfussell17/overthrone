@@ -11,9 +11,9 @@ import Link from 'next/link'
 const slug = 'meta-ads-for-metal-bands'
 
 export const postMeta: PostMeta = {
-  title: 'Meta Ads for Metal Bands: How to Find Real Fans on Instagram and Facebook',
+  title: 'Meta Ads for Metal Bands: A Practical Guide',
   description:
-    'A practical guide to Meta ads for metal and heavy bands: picking one goal, targeting fans of similar bands, making the ad, and checking the results in Spotify for Artists.',
+    'How metal and heavy bands can run Meta ads: pick one goal, target fans of similar bands, make the ad and check results in Spotify for Artists.',
   date: '2026-11-15',
   category: 'Paid Ads',
   keywords: [
@@ -28,7 +28,7 @@ export const postMeta: PostMeta = {
 
 export const metadata = createMetadata(slug, postMeta)
 
-const faqs: Faq[] = [
+export const faqs: Faq[] = [
   {
     question: 'Are Meta ads worth it for a small metal band?',
     answer:

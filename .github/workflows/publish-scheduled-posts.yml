@@ -1,0 +1,51 @@
+# Publishes blog posts from scheduled/blog/<slug>/ once their publishOn date arrives.
+# Runs on the deploy branch (main, which Netlify builds), so posts only go live after they have been
+# reviewed and merged there. See docs/content-engine.md.
+name: Publish scheduled posts
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # 14:00 UTC = 07:00 in Edmonton (MST), every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-scheduled-posts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_BRANCH: main
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_BRANCH }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Move posts that are due
+        id: publish
+        run: node scripts/blog/publish-scheduled.mjs
+
+      - name: Check the site still builds
+        if: steps.publish.outputs.published != ''
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Commit and push
+        if: steps.publish.outputs.published != ''
+        run: |
+          git config user.name "overthrone-publisher[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A scheduled src/app/blog
+          git commit -m "Publish scheduled posts: ${{ steps.publish.outputs.published }}"
+          git push origin HEAD:${DEPLOY_BRANCH}
